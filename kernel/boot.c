@@ -37,6 +37,14 @@ static volatile struct limine_memmap_request memmap_request = {
     .response = 0
 };
 
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_hhdm_request hhdm_request = {
+    .id = LIMINE_HHDM_REQUEST_ID,
+    .revision = 0,
+    .response = 0
+};
+
+
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end_marker[2] =
     LIMINE_REQUESTS_END_MARKER;
@@ -266,6 +274,26 @@ static void report_memory_map(void)
     log_write("[KINIT] Memory map processed.\n");
 }
 
+static void report_hhdm(void)
+{
+    log_write("\n[KINIT] Higher Half Direct Map\n");
+
+    struct limine_hhdm_response *response =
+        hhdm_request.response;
+
+    if (response == 0)
+    {
+        log_write("[ERROR] HHDM response unavailable.\n");
+        return;
+    }
+
+    log_write("  Offset: ");
+    log_write_hex(response->offset);
+    log_write("\n");
+
+    log_write("[KINIT] HHDM response validated.\n");
+}
+
 
 /*
  * Kernel initialization entry point.
@@ -293,6 +321,7 @@ void boot_info_init(void)
     report_bootloader();
     report_framebuffer();
     report_memory_map();
+    report_hhdm();
 
     log_write("\n[KINIT] Initialization sequence completed.\n");
 }
@@ -310,4 +339,20 @@ struct limine_framebuffer *boot_get_framebuffer(void)
     }
 
     return response->framebuffers[0];
+}
+
+struct limine_memmap_response *boot_get_memmap(void)
+{
+    return memmap_request.response;
+}
+
+uint64_t boot_get_hhdm_offset(void)
+{
+    struct limine_hhdm_response *response =
+        hhdm_request.response;
+
+    if (response == 0)
+        return 0;
+
+    return response->offset;
 }
