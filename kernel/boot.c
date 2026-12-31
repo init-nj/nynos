@@ -356,3 +356,24 @@ uint64_t boot_get_hhdm_offset(void)
 
     return response->offset;
 }
+const char *boot_get_bootloader_name(void)
+{
+    struct limine_bootloader_info_response *response =
+        bootloader_info_request.response;
+
+    if (response == 0 || response->name == 0)
+        return "UNKNOWN";
+
+    return response->name;
+}
+
+const char *boot_get_bootloader_version(void)
+{
+    struct limine_bootloader_info_response *response =
+        bootloader_info_request.response;
+
+    if (response == 0 || response->version == 0)
+        return "UNKNOWN";
+
+    return response->version;
+}
