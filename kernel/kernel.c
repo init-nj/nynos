@@ -7,8 +7,7 @@
 
 #include "framebuffer/framebuffer.h"
 #include "graphics/text.h"
-#include "shell/shell.h"
-
+#include "../shell/shell.h"
 
 #define COLOR_BG_R       12
 #define COLOR_BG_G       16
@@ -170,6 +169,7 @@ static void draw_field(
         COLOR_WHITE_G,
         COLOR_WHITE_B
     );
+}
 __attribute__((noreturn))
 void kernel_main(void)
 {

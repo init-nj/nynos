@@ -30,7 +30,9 @@ OBJECTS = \
     $(BUILD)/serial.o \
     $(BUILD)/framebuffer.o \
     $(BUILD)/font.o \
-    $(BUILD)/text.o
+    $(BUILD)/text.o \
+    $(BUILD)/keyboard.o \
+    $(BUILD)/shell.o 
 
 .PHONY: all iso clean
 
@@ -64,6 +66,12 @@ $(BUILD)/font.o: lib/graphics/font.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/text.o: lib/graphics/text.c | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/keyboard.o: drivers/keyboard/keyboard.c | $(BUILD)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/shell.o: shell/shell.c | $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 iso: $(BUILD)/nynOS.elf

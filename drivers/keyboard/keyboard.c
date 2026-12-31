@@ -132,12 +132,12 @@ int keyboard_poll(void)
         return 0;
 
     /* Mouse data is not keyboard input. */
-    if (status & 0x20)
-        return 0;
+   uint8_t code = inb(PS2_DATA_PORT);
 
-    uint8_t code = inb(PS2_DATA_PORT);
+   if (status & 0x20)
+	return 0; 
 
-    if (code == 0xE0)
+   if (code == 0xE0)
     {
         extended = 1;
         return 0;

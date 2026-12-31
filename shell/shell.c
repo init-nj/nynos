@@ -1,7 +1,7 @@
 #include <stdint.h>
 
 
-#include "shell/shell.h"
+#include "shell.h"
 #include "keyboard/keyboard.h"
 
 #include "kernel/boot.h"
@@ -344,7 +344,7 @@ input_start_x = cursor_x;
 input_start_y = cursor_y;
 }
 
-attribute((noreturn))
+__attribute__((noreturn))
 void shell_run(void)
 {
 struct limine_framebuffer *fb = boot_get_framebuffer();
