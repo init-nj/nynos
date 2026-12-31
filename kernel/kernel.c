@@ -7,6 +7,8 @@
 
 #include "framebuffer/framebuffer.h"
 #include "graphics/text.h"
+#include "shell/shell.h"
+
 
 #define COLOR_BG_R       12
 #define COLOR_BG_G       16
@@ -168,14 +170,17 @@ static void draw_field(
         COLOR_WHITE_G,
         COLOR_WHITE_B
     );
-}
-
 __attribute__((noreturn))
 void kernel_main(void)
 {
     log_init();
 
-    log_write("\n[NYNOS] KERNEL STARTED\n");
+    log_write("\n");
+    log_write("================================\n");
+    log_write("          KERNEL                \n");
+    log_write("================================\n");
+    log_write("Architecture: x86-64\n");
+    log_write("Boot: SUCCESS\n");
 
     boot_info_init();
 
@@ -189,272 +194,58 @@ void kernel_main(void)
             __asm__ volatile ("cli; hlt");
     }
 
-    log_write("[GFX] Framebuffer initialized.\n");
+    log_write("[GFX] Framebuffer driver initialized.\n");
 
-    framebuffer_clear(
-        COLOR_BG_R,
-        COLOR_BG_G,
-        COLOR_BG_B
-    );
-
-    uint64_t usable_bytes = get_usable_memory();
-    uint64_t usable_mib = usable_bytes / (1024 * 1024);
-
-    struct limine_memmap_response *map = boot_get_memmap();
-
-    uint64_t region_count = map ? map->entry_count : 0;
+    framebuffer_clear(12, 16, 28);
 
     /* Header */
-
-    framebuffer_draw_rect(
-        0, 0,
-        fb->width, 5,
-        COLOR_CYAN_R,
-        COLOR_CYAN_G,
-        COLOR_CYAN_B
+    text_draw_string(
+        40, 40,
+        "!! WELCOME !!",
+        255, 255, 255,
+        12, 16, 28,
+        3
     );
 
-    draw_text(
-        40, 30,
-        "NYNOS",
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
+    /* System information */
+    text_draw_string(
+        40, 100,
+        "KERNEL INITIALIZED",
+        40, 220, 120,
+        12, 16, 28,
+        2
     );
 
-    draw_text(
-        40, 75,
-        "KERNEL PROTOTYPE V0.1.0",
-        COLOR_CYAN_R,
-        COLOR_CYAN_G,
-        COLOR_CYAN_B
+    text_draw_string(
+        40, 135,
+        "X86-64 SYSTEM",
+        180, 190, 220,
+        12, 16, 28,
+        2
     );
 
-    draw_text(
-        fb->width - 260, 40,
-        "SYSTEM ONLINE",
-        COLOR_GREEN_R,
-        COLOR_GREEN_G,
-        COLOR_GREEN_B
+    text_draw_string(
+        40, 170,
+        "FRAMEBUFFER: ACTIVE",
+        180, 190, 220,
+        12, 16, 28,
+        2
     );
 
-    framebuffer_draw_rect(
-        40, 120,
-        fb->width - 80, 2,
-        COLOR_PANEL_R,
-        COLOR_PANEL_G,
-        COLOR_PANEL_B
+    text_draw_string(
+        40, 220,
+        "GRAPHICS TEST V0.0.4",
+        255, 170, 40,
+        12, 16, 28,
+        2
     );
 
-    /* System section */
+    log_write("[FONT] Bitmap font renderer initialized.\n");
+    log_write("[GFX] Text rendering test completed.\n");
 
-    draw_text(
-        40, 150,
-        "SYSTEM INFORMATION",
-        COLOR_CYAN_R,
-        COLOR_CYAN_G,
-        COLOR_CYAN_B
-    );
+    /* Start interactive kernel shell */
+    log_write("[SHELL] Initializing keyboard driver.\n");
+    log_write("[SHELL] Starting interactive kernel shell.\n");
 
-    draw_field(40, 195, "ARCHITECTURE", "X86-64");
-    draw_field(40, 230, "KERNEL", "NYNOS KINIT V0.1.0");
-
-    draw_field(
-        40, 265,
-        "BOOTLOADER",
-        boot_get_bootloader_name()
-    );
-
-    draw_field(
-        40, 300,
-        "BOOT VERSION",
-        boot_get_bootloader_version()
-    );
-
-    /* Memory section */
-
-    framebuffer_draw_rect(
-        40, 350,
-        fb->width - 80, 2,
-        COLOR_PANEL_R,
-        COLOR_PANEL_G,
-        COLOR_PANEL_B
-    );
-
-    draw_text(
-        40, 380,
-        "MEMORY INFORMATION",
-        COLOR_CYAN_R,
-        COLOR_CYAN_G,
-        COLOR_CYAN_B
-    );
-
-    draw_text(
-        40, 425,
-        "USABLE MEMORY",
-        COLOR_MUTED_R,
-        COLOR_MUTED_G,
-        COLOR_MUTED_B
-    );
-
-    draw_number(
-        290, 425,
-        usable_mib,
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    draw_text(
-        390, 425,
-        "MIB",
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    draw_text(
-        40, 460,
-        "MEMORY REGIONS",
-        COLOR_MUTED_R,
-        COLOR_MUTED_G,
-        COLOR_MUTED_B
-    );
-
-    draw_number(
-        290, 460,
-        region_count,
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    draw_text(
-        40, 495,
-        "HHDM OFFSET",
-        COLOR_MUTED_R,
-        COLOR_MUTED_G,
-        COLOR_MUTED_B
-    );
-
-    draw_hex(
-        290, 495,
-        boot_get_hhdm_offset(),
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    draw_text(
-        40, 530,
-        "PAGE SIZE",
-        COLOR_MUTED_R,
-        COLOR_MUTED_G,
-        COLOR_MUTED_B
-    );
-
-    draw_text(
-        290, 530,
-        "4096 BYTES",
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    /* Display section */
-
-    framebuffer_draw_rect(
-        40, 580,
-        fb->width - 80, 2,
-        COLOR_PANEL_R,
-        COLOR_PANEL_G,
-        COLOR_PANEL_B
-    );
-
-    draw_text(
-        40, 610,
-        "DISPLAY INFORMATION",
-        COLOR_CYAN_R,
-        COLOR_CYAN_G,
-        COLOR_CYAN_B
-    );
-
-    draw_text(
-        40, 655,
-        "RESOLUTION",
-        COLOR_MUTED_R,
-        COLOR_MUTED_G,
-        COLOR_MUTED_B
-    );
-
-    draw_number(
-        290, 655,
-        fb->width,
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    draw_text(
-        390, 655,
-        "X",
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    draw_number(
-        420, 655,
-        fb->height,
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    draw_text(
-        40, 690,
-        "BITS PER PIXEL",
-        COLOR_MUTED_R,
-        COLOR_MUTED_G,
-        COLOR_MUTED_B
-    );
-
-    draw_number(
-        290, 690,
-        fb->bpp,
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    draw_text(
-        390, 690,
-        "BPP",
-        COLOR_WHITE_R,
-        COLOR_WHITE_G,
-        COLOR_WHITE_B
-    );
-
-    /* Footer */
-
-    framebuffer_draw_rect(
-        0, fb->height - 45,
-        fb->width, 2,
-        COLOR_PANEL_R,
-        COLOR_PANEL_G,
-        COLOR_PANEL_B
-    );
-
-    draw_text(
-        40, fb->height - 30,
-        "NYNOS KERNEL INITIALIZED SUCCESSFULLY",
-        COLOR_GREEN_R,
-        COLOR_GREEN_G,
-        COLOR_GREEN_B
-    );
-
-    log_write("[GFX] System dashboard rendered.\n");
-
-    for (;;)
-        __asm__ volatile ("hlt");
+    shell_run();
 }
