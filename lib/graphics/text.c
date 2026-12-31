@@ -86,7 +86,7 @@ void text_draw_string(
         }
 
         text_draw_char(
-            cursor_x, y, text_to_font(*string),
+            cursor_x, y, text_to_font_char(*string),
             fg_r, fg_g, fg_b,
             bg_r, bg_g, bg_b,
             scale
