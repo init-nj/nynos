@@ -57,6 +57,14 @@ void text_draw_char(
     }
 }
 
+static char text_to_font_char(char c)
+{
+    if (c >= 'a' && c <= 'z')
+        return c - ('a' - 'A');
+
+    return c;
+}
+
 void text_draw_string(
     uint64_t x,
     uint64_t y,
@@ -96,10 +104,4 @@ void text_draw_string(
         string++;
     }
 }
-static char text_to_font_char(char c)
-{
-    if (c >= 'a' && c <= 'z')
-        return c - ('a' - 'A');
 
-    return c;
-}
