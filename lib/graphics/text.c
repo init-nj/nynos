@@ -86,7 +86,7 @@ void text_draw_string(
         }
 
         text_draw_char(
-            cursor_x, y, *string,
+            cursor_x, y, text_to_font(*string),
             fg_r, fg_g, fg_b,
             bg_r, bg_g, bg_b,
             scale
@@ -95,4 +95,11 @@ void text_draw_string(
         cursor_x += (FONT_WIDTH + CHARACTER_SPACING) * scale;
         string++;
     }
+}
+static char text_to_font_char(char c)
+{
+    if (c >= 'a' && c <= 'z')
+        return c - ('a' - 'A');
+
+    return c;
 }
